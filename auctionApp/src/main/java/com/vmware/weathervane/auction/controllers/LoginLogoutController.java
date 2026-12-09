@@ -56,6 +56,8 @@ public class LoginLogoutController extends BaseController {
 			
 		LoginResponse authenticationResponse = authenticationService.login(authenticationRequest.getUsername(), authenticationRequest.getPassword());
 		Cookie cookie = new Cookie("AUTHTOKEN", authenticationResponse.getAuthToken());
+		cookie.setHttpOnly(true);
+		cookie.setSecure(request.isSecure());
 		response.addCookie(cookie);
 		
 		

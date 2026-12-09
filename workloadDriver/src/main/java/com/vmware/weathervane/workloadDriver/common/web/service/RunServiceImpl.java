@@ -8,6 +8,7 @@ import java.net.UnknownHostException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,6 +20,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import com.vmware.weathervane.workloadDriver.common.core.BehaviorSpec;
 import com.vmware.weathervane.workloadDriver.common.core.Run;
@@ -41,6 +43,31 @@ public class RunServiceImpl implements RunService {
 	private Map<String, Run> runs = new HashMap<String, Run>();
 	
 	private List<String> hosts;
+
+	/*
+	 * Only plain host names, IPv4 addresses, or bracketed IPv6 addresses, with an
+	 * optional port, are accepted as driver hosts.  Names used as URL path
+	 * segments are restricted to a safe character set.
+	 */
+	private static final Pattern HOST_PATTERN = Pattern.compile(
+			"^(?:[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?$");
+	private static final Pattern NAME_PATTERN = Pattern.compile("^[A-Za-z0-9._-]{1,255}$");
+
+	private static String validate(Pattern pattern, String value, String what) {
+		if ((value == null) || !pattern.matcher(value).matches()) {
+			throw new IllegalArgumentException("Invalid " + what + " for driver request");
+		}
+		return value;
+	}
+
+	private static String buildDriverUrl(String hostname, String... pathSegments) {
+		validate(HOST_PATTERN, hostname, "host name");
+		UriComponentsBuilder builder = UriComponentsBuilder.fromUriString("http://" + hostname);
+		for (String segment : pathSegments) {
+			builder.pathSegment(segment);
+		}
+		return builder.build().encode().toUriString();
+	}
 
 	@Override
 	public Run getRun(String runName) throws RunNotInitializedException {
@@ -87,7 +114,7 @@ public class RunServiceImpl implements RunService {
 			HttpHeaders requestHeaders = new HttpHeaders();
 			HttpEntity<String> stringEntity = new HttpEntity<String>(runName, requestHeaders);
 			requestHeaders.setContentType(MediaType.APPLICATION_JSON);
-			String url = "http://" + hostname + "/driver/run/" + runName;
+			String url = buildDriverUrl(hostname, "driver", "run", validate(NAME_PATTERN, runName, "run name"));
 			ResponseEntity<BasicResponse> responseEntity = restTemplate.exchange(url, HttpMethod.POST, stringEntity,
 					BasicResponse.class);
 
@@ -106,8 +133,8 @@ public class RunServiceImpl implements RunService {
 				HttpEntity<Workload> workloadEntity = new HttpEntity<Workload>(workload, requestHeaders);
 				requestHeaders = new HttpHeaders();
 				requestHeaders.setContentType(MediaType.APPLICATION_JSON);
-				url = "http://" + hostname + "/driver/run/" + runName + "/workload/"
-						+ workload.getName();
+				url = buildDriverUrl(hostname, "driver", "run", validate(NAME_PATTERN, runName, "run name"),
+						"workload", validate(NAME_PATTERN, workload.getName(), "workload name"));
 				logger.debug("addRun: For run " + runName + " adding workload " + workload.getName() 
 								+ " to host " + hostname);
 				responseEntity = restTemplate.exchange(url, HttpMethod.POST, workloadEntity, BasicResponse.class);

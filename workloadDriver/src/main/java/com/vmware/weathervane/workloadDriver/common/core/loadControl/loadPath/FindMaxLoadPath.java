@@ -310,7 +310,7 @@ public class FindMaxLoadPath extends LoadPath {
 								logger.debug("nextInterval " + this.getName() + ", curPhase " + curPhase 
 										+ ": Passed twice in a row.  Increasing nextRateStep");
 								numSucessiveIntervalsPassed = 0;
-								nextRateStep *= 1.25;
+								nextRateStep = (long) (nextRateStep * 1.25);
 							}
 
 							/*
@@ -392,7 +392,7 @@ public class FindMaxLoadPath extends LoadPath {
 						 */
 						logger.debug("nextInterval " + this.getName() +  ", curPhase " 
 								+ curPhase + ": Failed twice in a row.  Increasing nextRateStep");
-						nextRateStep *= 1.5;					
+						nextRateStep = (long) (nextRateStep * 1.5);
 						numSucessiveIntervalsFailed = 0;
 					}
 					

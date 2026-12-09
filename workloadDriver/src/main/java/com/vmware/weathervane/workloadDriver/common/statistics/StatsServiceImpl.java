@@ -9,6 +9,8 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.List;
@@ -28,6 +30,22 @@ public class StatsServiceImpl implements StatsService {
 	private static final Logger logger = LoggerFactory.getLogger(StatsServiceImpl.class);
 
 	private long curPeriod = 0;
+
+	/*
+	 * Opens an output file in the stats directory.  Called only when a writer is
+	 * first created for a workload/spec, not per sample.  Rejects names that
+	 * would resolve to a location outside of the stats output directory.
+	 */
+	private static Writer openStatsWriter(String statsOutputDirName, String workloadName,
+			String statsIntervalSpecName, String suffix) throws IOException {
+		Path baseDir = Paths.get(statsOutputDirName).toAbsolutePath().normalize();
+		Path outPath = baseDir.resolve(workloadName + "-" + statsIntervalSpecName + suffix).normalize();
+		if (!outPath.startsWith(baseDir)) {
+			throw new IOException("Stats output file for workload " + workloadName
+					+ " would be outside of the stats output directory");
+		}
+		return new BufferedWriter(new OutputStreamWriter(new FileOutputStream(outPath.toFile()), "utf-8"));
+	}
 	
 	private Map<String, List<String>> runNameToHostsListMap = new HashMap<>();
 	private Map<String, String> runNameToStatsOutputDirName = new HashMap<>();
@@ -164,8 +182,7 @@ public class StatsServiceImpl implements StatsService {
 					}
 					Writer allSamplesWriter = specToAllSamplesWriterMap.get(statsIntervalSpecName);
 					if (allSamplesWriter == null) {
-						allSamplesWriter = new BufferedWriter(new OutputStreamWriter(
-								new FileOutputStream(statsOutputDirName + "/" + workloadName + "-" + statsIntervalSpecName + "-allSamples.csv"), "utf-8"));
+						allSamplesWriter = openStatsWriter(statsOutputDirName, workloadName, statsIntervalSpecName, "-allSamples.csv");
 						specToAllSamplesWriterMap.put(statsIntervalSpecName, allSamplesWriter);
 						allSamplesWriter.write(statsSummary.getStatsCsvHeader() + "\n");
 					}
@@ -185,8 +202,7 @@ public class StatsServiceImpl implements StatsService {
 					}
 					Writer allSamplesWriter = specToAllSamplesWriterMap.get(statsIntervalSpecName);
 					if (allSamplesWriter == null) {
-						allSamplesWriter = new BufferedWriter(new OutputStreamWriter(
-								new FileOutputStream(statsOutputDirName + "/" + workloadName + "-" + statsIntervalSpecName + "-allSamples.csv"), "utf-8"));
+						allSamplesWriter = openStatsWriter(statsOutputDirName, workloadName, statsIntervalSpecName, "-allSamples.csv");
 						specToAllSamplesWriterMap.put(statsIntervalSpecName, allSamplesWriter);
 						allSamplesWriter.write(statsSummary.getStatsCsvHeader() + "\n");
 					}
@@ -199,8 +215,7 @@ public class StatsServiceImpl implements StatsService {
 					}
 					Writer aggregatedWriter = specToAggregatedWriterMap.get(statsIntervalSpecName);
 					if (aggregatedWriter == null) {
-						aggregatedWriter = new BufferedWriter(new OutputStreamWriter(
-								new FileOutputStream(statsOutputDirName + "/" + workloadName + "-" + statsIntervalSpecName + ".csv"), "utf-8"));
+						aggregatedWriter = openStatsWriter(statsOutputDirName, workloadName, statsIntervalSpecName, ".csv");
 						aggregatedWriter.write(intervalAggregatedStats.getAggregatedStatsCsvHeader() + "\n");
 						specToAggregatedWriterMap.put(statsIntervalSpecName, aggregatedWriter);
 					}
@@ -239,8 +254,7 @@ public class StatsServiceImpl implements StatsService {
 					}
 					Writer summaryWriter = specToSummaryWriterMap.get(statsIntervalSpecName);
 					if (summaryWriter == null) {
-						summaryWriter = new BufferedWriter(new OutputStreamWriter(
-								new FileOutputStream(statsOutputDirName + "/" + workloadName + "-" + statsIntervalSpecName + "-summary.txt"), "utf-8"));
+						summaryWriter = openStatsWriter(statsOutputDirName, workloadName, statsIntervalSpecName, "-summary.txt");
 						specToSummaryWriterMap.put(statsIntervalSpecName, summaryWriter);
 					}
 					summaryWriter.write(intervalAggregatedStats.getStatsSummary() + "\n");

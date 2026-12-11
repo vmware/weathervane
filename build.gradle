@@ -7,6 +7,9 @@ buildscript {
 		springBootVersion = '2.7.14'
 	}
 	repositories {
+		maven {
+			url "https://maven-central.storage-download.googleapis.com/maven2/"
+		}
 		mavenCentral()
 	}
 	dependencies {
@@ -23,6 +26,9 @@ allprojects {
 	targetCompatibility = 1.8
 
 	repositories {
+		maven {
+			url "https://maven-central.storage-download.googleapis.com/maven2/"
+		}
 		mavenCentral()
 	}
 }
@@ -72,35 +78,35 @@ configure(subprojects.findAll {it.name == 'auctionApp' || it.name == 'auctionBid
 		constraints {
 				implementation("io.netty:netty-common") {
 						version {
-								strictly("4.1.96.Final")
+								strictly("4.1.140.Final")
 						}
 				}
 		}
 		constraints {
 				implementation("io.netty:netty-buffer") {
 						version {
-								strictly("4.1.96.Final")
+								strictly("4.1.140.Final")
 						}
 				}
 		}
 		constraints {
 				implementation("io.netty:netty-transport") {
 						version {
-								strictly("4.1.96.Final")
+								strictly("4.1.140.Final")
 						}
 				}
 		}
 		constraints {
 				implementation("io.netty:netty-handler") {
 						version {
-								strictly("4.1.96.Final")
+								strictly("4.1.140.Final")
 						}
 				}
 		}
 		constraints {
 				implementation("io.netty:netty-codec") {
 						version {
-								strictly("4.1.96.Final")
+								strictly("4.1.140.Final")
 						}
 				}
 		}
@@ -163,7 +169,7 @@ configure(subprojects.findAll {it.name == 'auctionApp' || it.name == 'auctionBid
 		compile "org.javasimon:javasimon-console-embed:$javasimonVersion"
 		
 		compile "commons-io:commons-io:2.13.0"
-                compile "io.netty:netty-all:4.1.96.Final"
+                compile "io.netty:netty-all:4.1.140.Final"
 	}
 
 	eclipse.project {
@@ -220,7 +226,7 @@ project(':auctionApp') {
 		constraints {
 			implementation("org.apache.zookeeper:zookeeper") {
 				version {
-					strictly("3.8.3")
+					strictly("3.9.7")
 				}
 			}
 		}
@@ -254,7 +260,7 @@ project(':auctionBidService') {
 		constraints {
 			implementation("org.apache.zookeeper:zookeeper") {
 				version {
-					strictly("3.8.3")
+					strictly("3.9.7")
 				}
 			}
 		}
@@ -341,6 +347,8 @@ project(':dbLoader') {
 
 	task release(dependsOn: build) {
 		doLast {
+		// Remove stale jars from previous builds so old dependency versions can't linger
+		delete file("$rootDir/dist/dbLoaderLibs")
 		copy {
 			into file("$rootDir/dist/dbLoaderLibs")
 			from configurations.runtimeClasspath
@@ -375,7 +383,8 @@ project(':workloadDriver') {
 	}
 
 	ext {
-		nettyVersion = "4.1.96.Final"
+		nettyVersion = "4.1.140.Final"
+		set('netty.version', nettyVersion)
 		apacheCommonsMathVersion = "3.5"
 		coltVersion = "1.2.0"
 		commonsPoolVersion = "1.5.6"
@@ -387,7 +396,7 @@ project(':workloadDriver') {
 	dependencies { 
 
 		compile "io.netty:netty-all:$nettyVersion"
-		compile "io.netty:netty-tcnative-boringssl-static:2.0.61.Final:linux-x86_64"
+		compile "io.netty:netty-tcnative-boringssl-static:2.0.85.Final:linux-x86_64"
 
 		compile "org.springframework.boot:spring-boot-starter-web"
 		compile "org.springframework.boot:spring-boot-starter-actuator"
@@ -414,6 +423,8 @@ project(':workloadDriver') {
 
 	task release(dependsOn: build) {
 		doLast {
+		// Remove stale jars from previous builds so old dependency versions can't linger
+		delete file("$rootDir/dist/workloadDriverLibs")
 		copy {
 			description "Copy artifacts to $rootDir/dist"
 			from bootJar.archivePath

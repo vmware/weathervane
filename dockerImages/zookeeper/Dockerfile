@@ -13,10 +13,10 @@ RUN \
 	apt-get install -y netcat && \
 	apt-get install -y openjdk-8-jdk && \
 	if [ -z ${http_proxy+x} ]; then export proxy=''; else export proxy="-x $http_proxy"; fi && \
-	curl $proxy https://archive.apache.org/dist/zookeeper/zookeeper-3.8.3/apache-zookeeper-3.8.3-bin.tar.gz -o zookeeper-3.8.3.tar.gz && \
-	tar zxf zookeeper-3.8.3.tar.gz && rm -r zookeeper-3.8.3.tar.gz && \
-	mv apache-zookeeper-3.8.3-bin /opt/zookeeper-3.8.3 && \
-	ln -s /opt/zookeeper-3.8.3 /opt/zookeeper && \
+	curl $proxy https://archive.apache.org/dist/zookeeper/zookeeper-3.9.7/apache-zookeeper-3.9.7-bin.tar.gz -o zookeeper-3.9.7.tar.gz && \
+	tar zxf zookeeper-3.9.7.tar.gz && rm -r zookeeper-3.9.7.tar.gz && \
+	mv apache-zookeeper-3.9.7-bin /opt/zookeeper-3.9.7 && \
+	ln -s /opt/zookeeper-3.9.7 /opt/zookeeper && \
 	mkdir /mnt/zookeeper && \
 	chmod +x /entrypoint.sh && \
 	apt-get autoremove -y && \

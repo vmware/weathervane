@@ -230,7 +230,7 @@ sub prepareData {
 			  . "$appInstanceNum of workload $workloadNum." );
 		$self->compactDataBeforePrepare( $users, $logHandle );
 	}
-	$console_logger->info( "Preparing auctions and warming data-services for for appInstance "
+	$console_logger->info( "Preparing auctions and warming data-services for appInstance "
 				  . "$appInstanceNum of workload $workloadNum." );
 	print $logHandle "Exec-ing perl /prepareData.pl  in container $name\n";
 	$logger->debug("Exec-ing perl /prepareData.pl  in container $name");
